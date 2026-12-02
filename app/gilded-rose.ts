@@ -29,6 +29,40 @@ function decreaseQuality(item: Item): void {
   }
 }
 
+function updateItem(item: Item): void {
+  if (item.name !== AGED_BRIE && item.name !== BACKSTAGE_PASSES) {
+    if (item.name !== SULFURAS) {
+      decreaseQuality(item);
+    }
+  } else {
+    increaseQuality(item);
+    if (item.name === BACKSTAGE_PASSES) {
+      if (item.sellIn < 11) {
+        increaseQuality(item);
+      }
+      if (item.sellIn < 6) {
+        increaseQuality(item);
+      }
+    }
+  }
+  if (item.name !== SULFURAS) {
+    item.sellIn = item.sellIn - 1;
+  }
+  if (item.sellIn < 0) {
+    if (item.name !== AGED_BRIE) {
+      if (item.name !== BACKSTAGE_PASSES) {
+        if (item.name !== SULFURAS) {
+          decreaseQuality(item);
+        }
+      } else {
+        item.quality = MIN_QUALITY;
+      }
+    } else {
+      increaseQuality(item);
+    }
+  }
+}
+
 export class GildedRose {
   items: Array<Item>;
 
@@ -38,37 +72,7 @@ export class GildedRose {
 
   updateQuality() {
     for (const item of this.items) {
-      if (item.name !== AGED_BRIE && item.name !== BACKSTAGE_PASSES) {
-        if (item.name !== SULFURAS) {
-          decreaseQuality(item);
-        }
-      } else {
-        increaseQuality(item);
-        if (item.name === BACKSTAGE_PASSES) {
-          if (item.sellIn < 11) {
-            increaseQuality(item);
-          }
-          if (item.sellIn < 6) {
-            increaseQuality(item);
-          }
-        }
-      }
-      if (item.name !== SULFURAS) {
-        item.sellIn = item.sellIn - 1;
-      }
-      if (item.sellIn < 0) {
-        if (item.name !== AGED_BRIE) {
-          if (item.name !== BACKSTAGE_PASSES) {
-            if (item.name !== SULFURAS) {
-              decreaseQuality(item);
-            }
-          } else {
-            item.quality = MIN_QUALITY;
-          }
-        } else {
-          increaseQuality(item);
-        }
-      }
+      updateItem(item);
     }
 
     return this.items;
