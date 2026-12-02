@@ -3,6 +3,7 @@ import { Item, GildedRose } from '@/gilded-rose';
 const AGED_BRIE = 'Aged Brie';
 const SULFURAS = 'Sulfuras, Hand of Ragnaros';
 const BACKSTAGE_PASSES = 'Backstage passes to a TAFKAL80ETC concert';
+const CONJURED_MANA_CAKE = 'Conjured Mana Cake';
 
 /** Runs one day of updates on a single item and returns it. */
 function updateOneDay(name: string, sellIn: number, quality: number): Item {
@@ -100,6 +101,28 @@ describe('Gilded Rose', () => {
 
     it('is capped at 50 with a double increase', () => {
       expectItem(updateOneDay(BACKSTAGE_PASSES, 10, 49), 9, 50);
+    });
+  });
+
+  describe('Conjured item', () => {
+    it('degrades twice as fast as normal items', () => {
+      expectItem(updateOneDay(CONJURED_MANA_CAKE, 3, 6), 2, 4);
+    });
+
+    it('degrades four times as fast once the sell by date has passed', () => {
+      expectItem(updateOneDay(CONJURED_MANA_CAKE, 0, 6), -1, 2);
+    });
+
+    it('never has a negative quality', () => {
+      expectItem(updateOneDay(CONJURED_MANA_CAKE, 5, 1), 4, 0);
+    });
+
+    it('never has a negative quality when expired', () => {
+      expectItem(updateOneDay(CONJURED_MANA_CAKE, 0, 3), -1, 0);
+    });
+
+    it('applies to any item whose name starts with "Conjured"', () => {
+      expectItem(updateOneDay('Conjured Elixir', 3, 6), 2, 4);
     });
   });
 

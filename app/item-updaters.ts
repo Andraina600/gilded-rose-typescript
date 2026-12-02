@@ -3,6 +3,7 @@ import type { Item } from './gilded-rose';
 const AGED_BRIE = 'Aged Brie';
 const BACKSTAGE_PASSES = 'Backstage passes to a TAFKAL80ETC concert';
 const SULFURAS = 'Sulfuras, Hand of Ragnaros';
+const CONJURED_PREFIX = 'Conjured';
 
 const MAX_QUALITY = 50;
 const MIN_QUALITY = 0;
@@ -73,12 +74,27 @@ function updateBackstagePasses(item: Item): void {
   }
 }
 
+/** A "Conjured" item degrades twice as fast as a normal item. */
+function updateConjuredItem(item: Item): void {
+  decreaseQuality(item);
+  decreaseQuality(item);
+  decreaseSellIn(item);
+  if (isExpired(item)) {
+    decreaseQuality(item);
+    decreaseQuality(item);
+  }
+}
+
 /** A legendary item ("Sulfuras") is never sold and never changes in quality. */
 function updateLegendaryItem(_item: Item): void {
   // nothing changes
 }
 
 export function updaterFor(item: Item): ItemUpdater {
+  // Conjured items are a family ("Conjured Mana Cake", ...), so match on the prefix.
+  if (item.name.startsWith(CONJURED_PREFIX)) {
+    return updateConjuredItem;
+  }
   switch (item.name) {
     case SULFURAS:
       return updateLegendaryItem;
