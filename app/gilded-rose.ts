@@ -29,37 +29,55 @@ function decreaseQuality(item: Item): void {
   }
 }
 
-function updateItem(item: Item): void {
-  if (item.name !== AGED_BRIE && item.name !== BACKSTAGE_PASSES) {
-    if (item.name !== SULFURAS) {
-      decreaseQuality(item);
-    }
-  } else {
+function decreaseSellIn(item: Item): void {
+  item.sellIn = item.sellIn - 1;
+}
+
+function isExpired(item: Item): boolean {
+  return item.sellIn < 0;
+}
+
+function updateAgedBrie(item: Item): void {
+  increaseQuality(item);
+  decreaseSellIn(item);
+  if (isExpired(item)) {
     increaseQuality(item);
-    if (item.name === BACKSTAGE_PASSES) {
-      if (item.sellIn < 11) {
-        increaseQuality(item);
-      }
-      if (item.sellIn < 6) {
-        increaseQuality(item);
-      }
-    }
   }
-  if (item.name !== SULFURAS) {
-    item.sellIn = item.sellIn - 1;
+}
+
+function updateBackstagePasses(item: Item): void {
+  increaseQuality(item);
+  if (item.sellIn <= 10) {
+    increaseQuality(item);
   }
-  if (item.sellIn < 0) {
-    if (item.name !== AGED_BRIE) {
-      if (item.name !== BACKSTAGE_PASSES) {
-        if (item.name !== SULFURAS) {
-          decreaseQuality(item);
-        }
-      } else {
-        item.quality = MIN_QUALITY;
-      }
-    } else {
-      increaseQuality(item);
-    }
+  if (item.sellIn <= 5) {
+    increaseQuality(item);
+  }
+  decreaseSellIn(item);
+  if (isExpired(item)) {
+    item.quality = MIN_QUALITY;
+  }
+}
+
+function updateNormalItem(item: Item): void {
+  decreaseQuality(item);
+  decreaseSellIn(item);
+  if (isExpired(item)) {
+    decreaseQuality(item);
+  }
+}
+
+function updateItem(item: Item): void {
+  if (item.name === SULFURAS) {
+    return; // legendary item: never sold, never changes
+  }
+
+  if (item.name === AGED_BRIE) {
+    updateAgedBrie(item);
+  } else if (item.name === BACKSTAGE_PASSES) {
+    updateBackstagePasses(item);
+  } else {
+    updateNormalItem(item);
   }
 }
 
