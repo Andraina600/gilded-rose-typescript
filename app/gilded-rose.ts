@@ -67,17 +67,23 @@ function updateNormalItem(item: Item): void {
   }
 }
 
-function updateItem(item: Item): void {
-  if (item.name === SULFURAS) {
-    return; // legendary item: never sold, never changes
-  }
+function updateLegendaryItem(_item: Item): void {
+  // legendary item: never sold, never changes
+}
 
-  if (item.name === AGED_BRIE) {
-    updateAgedBrie(item);
-  } else if (item.name === BACKSTAGE_PASSES) {
-    updateBackstagePasses(item);
-  } else {
-    updateNormalItem(item);
+/** Updates one item at the end of a day, following the rules of its category. */
+type ItemUpdater = (item: Item) => void;
+
+function updaterFor(item: Item): ItemUpdater {
+  switch (item.name) {
+    case SULFURAS:
+      return updateLegendaryItem;
+    case AGED_BRIE:
+      return updateAgedBrie;
+    case BACKSTAGE_PASSES:
+      return updateBackstagePasses;
+    default:
+      return updateNormalItem;
   }
 }
 
@@ -90,7 +96,8 @@ export class GildedRose {
 
   updateQuality() {
     for (const item of this.items) {
-      updateItem(item);
+      const update = updaterFor(item);
+      update(item);
     }
 
     return this.items;
