@@ -6,6 +6,7 @@
     "precompile": "rimraf --glob app/**/*.js test/**/*.js",
     "compile": "tsc",
     "pretest": "rimraf --glob app/**/*.js test/**/*.js",
+    "test": "jest",
     "test:jest": "jest",
     "test:jest:watch": "jest --watchAll",
     "test:mocha": "nyc mocha",
