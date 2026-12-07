@@ -28,13 +28,24 @@ L'historique git raconte le raisonnement : **un pas = un commit**, chaque pas é
    - une fonction *updater* par catégorie, choisie par `updaterFor` ;
    - règles déplacées dans le module `app/item-updaters.ts`.
 3. **Ajout de Conjured (ouvert/fermé).** Une nouvelle fonction `updateConjuredItem` et une ligne dans `updaterFor`, sans modifier les autres catégories.
+4. **Passage aux classes.** Chaque updater devient une classe qui implémente l'interface `ItemUpdater`, avec les règles communes dans `AbstractItemUpdater` (même conception que la version PHP).
 
 ## Architecture
 
 ```
 app/
-├── gilded-rose.ts     # Item (intouchable) + GildedRose qui applique l'updater de chaque item
-└── item-updaters.ts   # règles communes, un updater par catégorie, fabrique updaterFor
+├── gilded-rose.ts                    # Item (intouchable) + GildedRose qui applique l'updater de chaque item
+└── item-updaters/
+    ├── item-updater.ts               # interface ItemUpdater { update(item) }
+    ├── abstract-item-updater.ts      # règles communes (bornes 0/50, sellIn, expiration)
+    ├── normal-item-updater.ts
+    ├── aged-brie-updater.ts
+    ├── backstage-passes-updater.ts
+    ├── legendary-item-updater.ts     # Sulfuras
+    ├── conjured-item-updater.ts
+    └── index.ts                      # fabrique updaterFor
 ```
 
-La contrainte « `Item` intouchable » empêche de mettre le comportement dans l'item lui-même. Elle justifie donc des **updaters externes**. En TypeScript, un updater est une simple fonction `(item: Item) => void`. C'est l'équivalent idiomatique d'une classe à une seule méthode.
+La contrainte « `Item` intouchable » empêche de mettre le comportement dans l'item lui-même. Elle justifie donc des **updaters externes** : une classe par catégorie (pattern Strategy), choisie par la fabrique `updaterFor`. `GildedRose` ne dépend que de l'interface `ItemUpdater`.
+
+Pour ajouter une catégorie (ouvert/fermé) : créer une classe qui étend `AbstractItemUpdater`, puis ajouter une ligne dans `updaterFor`.
