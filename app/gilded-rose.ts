@@ -21,8 +21,7 @@ export class GildedRose {
 
   updateQuality() {
     for (const item of this.items) {
-      const update = updaterFor(item);
-      update(item);
+      updaterFor(item).update(item);
     }
 
     return this.items;
